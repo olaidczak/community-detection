@@ -8,6 +8,7 @@ import networkx as nx
 import numpy as np
 import matplotlib.pyplot as plt
 
+
 def r(C1, C2, Pt, d):
     # distance between communities C1 and C2 (for single vertices: C1 = [i], C2 = [j])
     PtC1 = Pt[C1].mean(axis=0)
@@ -71,23 +72,28 @@ def walktrap(G, t=4):
     return best_partition
 
 
+def cluster_layout(G, clusters, intra=1.5, seed=5):
+    node_to_cluster = {n: i for i, c in enumerate(clusters) for n in c}
+    H = G.copy()
+    for u, v in H.edges():
+        w = H[u][v].get("weight", 1.0)
+        H[u][v]["weight"] = w * (
+            intra if node_to_cluster[u] == node_to_cluster[v] else 1.0
+        )
+    return nx.spring_layout(H, weight="weight", seed=seed, k=1.5 / len(G) ** 0.5)
+
+
 def draw_clusters(G, clusters, pos, ax, title):
-    node_to_cluster = {}
-    for i in range(len(clusters)):
-        for node in clusters[i]:
-            node_to_cluster[node] = i
-
-    node_colors = []
-    for node in G.nodes():
-        node_colors.append(node_to_cluster[node])
-
-    nx.draw(
+    node_to_cluster = {n: i for i, c in enumerate(clusters) for n in c}
+    nx.draw_networkx_edges(G, pos, ax=ax, edge_color="lightgray", alpha=0.3)
+    nx.draw_networkx_nodes(
         G,
-        pos=pos,
+        pos,
         ax=ax,
         node_size=80,
-        node_color=node_colors,
-        cmap=plt.cm.tab10,
-        edge_color="lightgray",
+        node_color=[node_to_cluster[n] for n in G.nodes()],
+        cmap=plt.cm.tab20,
     )
+
     ax.set_title(title)
+    ax.axis("off")
