@@ -51,3 +51,6 @@ repeat $n - 1$ times:
 
 return $\mathcal{P}_{best}$
 
+## Authors
+- Aleksandra Idczak
+- Mikołaj Twardowski
